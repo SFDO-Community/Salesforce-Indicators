@@ -2,9 +2,14 @@
     font-weight:600;
 }
 
-.indicatorIcon {
-    --slds-c-icon-color-foreground: var(--foregroundColor);
+/* One class per colour, so a colour left blank never touches its SLDS hook and keeps the icon's own
+   colour. A hook pointed at an unset variable replaces that colour (white or black, depending on theme). */
+.iconBackground {
     --slds-c-icon-color-background: var(--backgroundColor);
+}
+
+.iconForeground {
+    --slds-c-icon-color-foreground: var(--foregroundColor);
     --slds-c-icon-color-foreground-default: var(--foregroundColor);
     --slds-c-avatar-initials-text-color-hover:  var(--foregroundColor);
     --slds-c-avatar-text-color-hover:  var(--foregroundColor);
@@ -25,7 +30,7 @@
   --slds-c-icon-color-foreground: var(--slds-g-color-neutral-base-80);
   /* Reset background separately from foreground - this is a real lightning-icon (unlike
      lightning-avatar), so it legitimately inherits --slds-c-icon-color-background from the
-     ancestor .indicatorIcon and would otherwise pick up the item's configured color, making the
+     ancestor .iconBackground and would otherwise pick up the item's configured color, making the
      "has an action" indicator look like it's semantically tied to the item's color config. */
   --slds-c-icon-color-background: transparent;
 }

@@ -1,6 +1,11 @@
-.cardIcon {
-    --slds-c-icon-color-foreground: var(--foregroundColor);
+/* One class per colour, so a colour left blank never touches its SLDS hook and keeps the icon's own
+   colour. A hook pointed at an unset variable replaces that colour (white or black, depending on theme). */
+.iconBackground {
     --slds-c-icon-color-background: var(--backgroundColor);
+}
+
+.iconForeground {
+    --slds-c-icon-color-foreground: var(--foregroundColor);
     --slds-c-icon-color-foreground-default: var(--foregroundColor);
     --slds-c-avatar-initials-text-color-hover:  var(--foregroundColor);
     --slds-c-avatar-text-color-hover:  var(--foregroundColor);
