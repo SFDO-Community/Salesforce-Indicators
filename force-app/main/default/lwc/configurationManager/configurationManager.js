@@ -88,7 +88,9 @@ export default class ConfigurationManager extends NavigationMixin(LightningEleme
         this[NavigationMixin.Navigate]({
             type: 'standard__component',
             attributes: {
-                componentName: 'c__recipePreviewer'
+                // Use this token, not NAMESPACE_OR_C: package builds run as "unmanaged", which turns that one into "c".
+                // CumulusCI resolves this one to "inds" for packages and namespaced orgs, otherwise "c".
+                componentName: '%%%NAMESPACED_ORG_OR_C%%%__recipePreviewer'
             }
         });
     }

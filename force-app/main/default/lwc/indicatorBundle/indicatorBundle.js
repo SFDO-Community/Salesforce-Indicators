@@ -5,7 +5,7 @@ import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 import { refreshApex } from '@salesforce/apex';
 import KeyModal from 'c/indicatorBundleKey';
 import FlowModal from 'c/flowModal';
-import { applyColorVars } from 'c/indicatorCssVars';
+import { applyColorVars, colorHookClasses } from 'c/indicatorCssVars';
 import { reduceErrors } from 'c/ldsUtils';
 
 import hasManagePermission from '@salesforce/customPermission/Manage_Indicator_Key';
@@ -324,11 +324,10 @@ export default class IndicatorBundle extends NavigationMixin(LightningElement) {
                 this.cardBodyMergeFields = this.extractMergeFields(this.bundle.CardText);
                 this.apiFieldnameDefinitions = [...this.apiFieldnameDefinitions, ...this.cardBodyMergeFields];
 
-                if(this.bundle.CardIconBackground || this.bundle.CardIconForeground ){
-                    this.card.iconClass = 'cardIcon slds-media__figure slds-var-m-right_x-small ';
-                } else {
-                    this.card.iconClass = 'slds-media__figure slds-var-m-right_x-small ';
-                }
+                // .cardIcon marks the element that receives the colour variables; the hook classes turn on only
+                // the colours that are set, so a blank colour keeps the icon's own colour (see colorHookClasses).
+                const hookClasses = colorHookClasses(this.bundle.CardIconBackground, this.bundle.CardIconForeground);
+                this.card.iconClass = (hookClasses ? 'cardIcon ' + hookClasses + ' ' : '') + 'slds-media__figure slds-var-m-right_x-small';
 
                 if(this.isStandardUsage != true){
                     this.sectionBodyClass = 'slds-grid grid-wrap slds-card__body slds-card__body_inner';
