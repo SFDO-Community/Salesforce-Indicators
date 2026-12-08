@@ -22,4 +22,23 @@ describe('c-indicator-bundle-item', () => {
         // const div = element.shadowRoot.querySelector('div');
         expect(1).toBe(1);
     });
+
+    // Each colour turns on only its own SLDS hook, so a colour left blank keeps the icon's own colour
+    // instead of turning white or black. Also covers the Key rows, which render this component.
+    it.each([
+        ['both colours', '#111111', '#eeeeee', ['iconBackground', 'iconForeground']],
+        ['only a background', '#111111', undefined, ['iconBackground']],
+        ['only a foreground', undefined, '#eeeeee', ['iconForeground']],
+        ['no colours', undefined, undefined, []]
+    ])('turns on only the configured colour hooks with %s', async (_label, background, foreground, expected) => {
+        const element = createElement('c-indicator-bundle-item', { is: IndicatorBundleItem });
+        element.indIcon = 'standard:account';
+        element.indBackgroundColor = background;
+        element.indForegroundColor = foreground;
+        document.body.appendChild(element);
+        await Promise.resolve();
+
+        const root = element.shadowRoot.querySelector('div');
+        expect(['iconBackground', 'iconForeground'].filter((c) => root.classList.contains(c))).toEqual(expected);
+    });
 });
