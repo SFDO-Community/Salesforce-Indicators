@@ -2,9 +2,22 @@
 // configurable icon colors as CSS custom properties on a single child element.
 
 /**
- * Sets CSS custom properties (e.g. --backgroundColor) on the element matching `selector`,
- * but only if at least one of `vars` has a real value - otherwise the element is left alone
- * so it keeps using whatever default styling its own CSS already defines.
+ * Returns the classes that turn on the SLDS icon colour hooks for the colours that are set:
+ * `iconBackground` and/or `iconForeground` (each component's CSS defines them). A colour left
+ * blank gets no class, so that side of the icon keeps its own (theme) colour.
+ *
+ * @param {string} [background] - configured background colour
+ * @param {string} [foreground] - configured foreground colour
+ * @returns {string} space-separated class names, or '' when neither colour is set
+ */
+export function colorHookClasses(background, foreground) {
+    return [background && 'iconBackground', foreground && 'iconForeground'].filter(Boolean).join(' ');
+}
+
+/**
+ * Sets CSS custom properties (e.g. --backgroundColor) on the element matching `selector`.
+ * If none of `vars` has a real value, no `defaults` are applied and any value left by an earlier
+ * render is removed, so the element uses whatever default styling its own CSS already defines.
  *
  * @param {LightningElement} component - the component calling this from its own renderedCallback
  * @param {string} selector - CSS selector for the element to set the custom properties on
@@ -13,17 +26,13 @@
  */
 export function applyColorVars(component, selector, vars, defaults = {}) {
     const hasOverride = Object.values(vars).some((value) => value);
-    if (!hasOverride) {
-        return;
-    }
-
     const target = component.template.querySelector(selector);
     if (!target) {
         return;
     }
 
     Object.entries(vars).forEach(([name, value]) => {
-        const resolved = value || defaults[name];
+        const resolved = hasOverride ? value || defaults[name] : undefined;
         if (resolved) {
             target.style.setProperty(`--${name}`, resolved);
         } else {

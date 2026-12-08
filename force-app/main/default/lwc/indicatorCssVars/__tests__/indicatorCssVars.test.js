@@ -59,4 +59,12 @@ describe('applyColorVars', () => {
         applyColorVars(component, '.x', { backgroundColor: undefined, foregroundColor: '' });
         expect(target.style.cssText).toBe('');
     });
+
+    it('clears earlier values when every colour is later removed, without applying defaults', () => {
+        const { target, component } = setup();
+        applyColorVars(component, '.x', { backgroundColor: '#111111', foregroundColor: '#eeeeee' });
+        applyColorVars(component, '.x', { backgroundColor: undefined, foregroundColor: undefined }, { foregroundColor: 'white' });
+        expect(target.style.getPropertyValue('--backgroundColor')).toBe('');
+        expect(target.style.getPropertyValue('--foregroundColor')).toBe('');
+    });
 });

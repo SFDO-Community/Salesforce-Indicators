@@ -193,3 +193,36 @@ describe('c-indicator-bundle desktop (formFactor Large) indicator click behavior
         expect(element.shadowRoot.querySelector('section.slds-popover')).not.toBeNull();
     });
 });
+
+describe('c-indicator-bundle card icon colours', () => {
+    afterEach(() => {
+        while (document.body.firstChild) {
+            document.body.removeChild(document.body.firstChild);
+        }
+        jest.clearAllMocks();
+    });
+
+    // Each colour turns on only its own SLDS hook, so a colour left blank keeps the icon's own colour.
+    it.each([
+        ['both colours', { CardIconBackground: '#111111', CardIconForeground: '#eeeeee' }, ['iconBackground', 'iconForeground']],
+        ['only a background', { CardIconBackground: '#111111' }, ['iconBackground']],
+        ['only a foreground', { CardIconForeground: '#eeeeee' }, ['iconForeground']],
+        ['no colours', {}, []]
+    ])('turns on only the configured colour hooks with %s', async (_label, colors, expected) => {
+        const element = createElement('c-indicator-bundle', { is: IndicatorBundle });
+        element.bundleName = 'Test_Bundle';
+        element.recordId = RECORD_ID;
+        element.objectApiName = 'Account';
+        element.mappedField = 'Name';
+        element.showTitle = true;
+        document.body.appendChild(element);
+
+        getIndicatorConfig.emit({ ...makeBundle(), ...colors });
+        await Promise.resolve();
+
+        const icon = element.shadowRoot.querySelector('.slds-card__header-title lightning-icon');
+        expect(['iconBackground', 'iconForeground'].filter((c) => icon.classList.contains(c))).toEqual(expected);
+        // No wrapper may point the hooks at unset colours on the icon's behalf.
+        expect(element.shadowRoot.querySelector('div.cardIcon')).toBeNull();
+    });
+});

@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import { applyColorVars } from 'c/indicatorCssVars';
+import { applyColorVars, colorHookClasses } from 'c/indicatorCssVars';
 
 export default class IndicatorListItem extends LightningElement {
     @api indSize = 'large';
@@ -24,10 +24,10 @@ export default class IndicatorListItem extends LightningElement {
     }
 
     get indClass() {
-        let classValue = '';
-        if(this.indBackgroundColor || this.indForegroundColor){
-            classValue = 'indicatorIcon ';
-        }
+        // .indicatorIcon marks the element that receives the colour variables; the hook classes turn on only
+        // the colours that are set, so a blank colour keeps the icon's own colour (see colorHookClasses).
+        const hookClasses = colorHookClasses(this.indBackgroundColor, this.indForegroundColor);
+        let classValue = hookClasses ? 'indicatorIcon ' + hookClasses + ' ' : '';
 
         if(!this.indCompact){
             if(this.indSize == 'large'){

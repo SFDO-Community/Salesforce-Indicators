@@ -63,4 +63,41 @@ describe('c-key', () => {
 
         windowOpenSpy.mockRestore();
     });
+
+    // Each colour turns on only its own SLDS hook: a hook pointed at an unset colour replaces the icon's own colour
+    // (hiding the icon when neither is set, or turning the other side white or black when only one is set).
+    const renderKey = async (colors) => {
+        const element = createElement('c-key', { is: Key });
+        element.bundle = { ...mockBundle, ...colors };
+        document.body.appendChild(element);
+        await Promise.resolve();
+        return element;
+    };
+    const titleIcon = (element) => element.shadowRoot.querySelector('h3 lightning-icon');
+    const colorClasses = (element) => ['iconBackground', 'iconForeground'].filter((c) => titleIcon(element).classList.contains(c));
+
+    it.each([
+        ['both colours', { CardIconBackground: '#111111', CardIconForeground: '#eeeeee' }, ['iconBackground', 'iconForeground']],
+        ['only a background', { CardIconBackground: '#111111' }, ['iconBackground']],
+        ['only a foreground', { CardIconForeground: '#eeeeee' }, ['iconForeground']],
+        ['no colours', {}, []]
+    ])('turns on only the configured colour hooks for the card icon with %s', async (_label, colors, expected) => {
+        const element = await renderKey(colors);
+
+        expect(colorClasses(element)).toEqual(expected);
+    });
+
+    it('drops and restores the colour hooks as a refreshed bundle loses and regains its colours', async () => {
+        const colors = { CardIconBackground: '#111111', CardIconForeground: '#eeeeee' };
+        const element = await renderKey(colors);
+
+        element.bundle = { ...mockBundle };
+        await Promise.resolve();
+        expect(colorClasses(element)).toEqual([]);
+
+        element.bundle = { ...mockBundle, ...colors };
+        await Promise.resolve();
+        expect(colorClasses(element)).toEqual(['iconBackground', 'iconForeground']);
+        expect(titleIcon(element).style.getPropertyValue('--backgroundColor')).toBe('#111111');
+    });
 });
