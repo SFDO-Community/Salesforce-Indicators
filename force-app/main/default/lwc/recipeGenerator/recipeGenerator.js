@@ -105,6 +105,15 @@ export function synthesizeBundleItemDeveloperName(bundleDeveloperName, itemDevel
     return synthesizeDeveloperName(`${bundleDeveloperName}_${itemDeveloperName}`);
 }
 
+/**
+ * The matching Bundle Item MasterLabel ("<bundle> <item>"), cut to Salesforce's
+ * 40-character label limit, which the combined names can exceed even when each fits.
+ * Trims any space a cut leaves at the end.
+ */
+export function synthesizeBundleItemLabel(bundleDeveloperName, itemDeveloperName) {
+    return `${bundleDeveloperName} ${itemDeveloperName}`.substring(0, 40).trim();
+}
+
 function filterItems(items, includedDeveloperNames) {
     if (!includedDeveloperNames) return items ?? [];
     const included = new Set(includedDeveloperNames);
@@ -447,7 +456,7 @@ export function recipeToCsvRows(recipe, options = {}) {
             const bi = item.bundleItem ?? {};
             bundleItems.push({
                 DeveloperName: bundleItemDeveloperName,
-                MasterLabel: `${targetBundleDeveloperName} ${item.DeveloperName}`,
+                MasterLabel: synthesizeBundleItemLabel(targetBundleDeveloperName, item.DeveloperName),
                 inds__Indicator_Bundle__c: targetBundleDeveloperName,
                 inds__Indicator_Item__c: item.DeveloperName,
                 inds__Order__c: bi.SortOrder,

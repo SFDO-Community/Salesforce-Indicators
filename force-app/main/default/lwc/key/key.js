@@ -1,6 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import hasManagePermission from '@salesforce/customPermission/Manage_Indicator_Key';
-import { applyColorVars } from 'c/indicatorCssVars';
+import { applyColorVars, colorHookClasses } from 'c/indicatorCssVars';
 import RecipeExportModal from 'c/recipeExportModal';
 
 export default class Key extends LightningElement {
@@ -81,12 +81,10 @@ export default class Key extends LightningElement {
 
         this.isBundle = !!bundle.BundleId;
 
-        if(bundle.CardIconBackground || bundle.CardIconCoreground ){
-            this.bundleDetails.IconClass = 'cardIcon slds-var-m-right_xx-small ';
-        } else {
-            // ! Was throwing error because it couldn't find this style 'cardIcon' to override... ?
-            this.bundleDetails.IconClass = 'cardIcon slds-var-m-right_xx-small ';
-        }
+        // .cardIcon marks the element that receives the colour variables; the hook classes turn on only the
+        // colours that are set, so a blank colour keeps the icon's own colour (see colorHookClasses).
+        const hookClasses = colorHookClasses(bundle.CardIconBackground, bundle.CardIconForeground);
+        this.bundleDetails.IconClass = (hookClasses ? 'cardIcon ' + hookClasses + ' ' : '') + 'slds-var-m-right_xx-small';
 
         // console.log(JSON.stringify(this.bundleDetails));
 
