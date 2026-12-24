@@ -111,13 +111,14 @@ flows:
         task: install_managed
         options:
           security_type: NONE
-      2:
-        flow: sample_inds
-      3:
-        task: deploy_training_indicators
-        ui_options:
-          is_required: False
-          is_recommended: False
+      # Removed December 2026 for v0.5 to transition to unlocked package for samples/training
+      # 2:
+      #   flow: sample_inds
+      # 3:
+      #   task: deploy_training_indicators
+      #   ui_options:
+      #     is_required: False
+      #     is_recommended: False
   
   config_dev:
     steps:
